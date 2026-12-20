@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>防災設備マニュアル横断検索（消防用設備）</title>
+<style>
+  :root{
+    --ink:#20242B;
+    --ink-soft:#5B6270;
+    --paper:#F6F4EE;
+    --panel:#FFFFFF;
+    --navy:#1B2430;
+    --navy-2:#293449;
+    --amber:#D98E2C;
+    --amber-soft:#F3E1C2;
+    --line:#DDD8CC;
+    --line-soft:#EAE6DA;
+    --danger:#A6402F;
+    --mono: "SFMono-Regular","Consolas","Menlo",monospace;
+    --sans: "Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Noto Sans JP",sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+  }
+  header{
+    background:linear-gradient(135deg,var(--navy) 0%, var(--navy-2) 100%);
+    color:#F1EEE4;
+    padding:36px 28px 30px;
+  }
+  header .eyebrow{
+    color:var(--amber);
+    font-size:13px;
+    letter-spacing:0.02em;
+    margin-bottom:8px;
+  }
+  header h1{
+    margin:0 0 8px;
+    font-size:26px;
+    font-weight:700;
+    letter-spacing:0.01em;
+  }
+  header p{
+    margin:0;
+    color:#C7CBD6;
+    font-size:14px;
+    line-height:1.7;
+    max-width:640px;
+  }
+  main{
+    max-width:1080px;
+    margin:0 auto;
+    padding:24px 28px 60px;
+  }
+  .controls{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:18px 20px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+    align-items:flex-end;
+    margin-top:-40px;
+    box-shadow:0 8px 24px rgba(27,36,48,0.08);
+  }
+  .field{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .field label{
+    font-size:12px;
+    color:var(--ink-soft);
+  }
+  .field input, .field select{
+    font-family:var(--sans);
+    font-size:14px;
+    padding:9px 12px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:#FCFBF8;
+    color:var(--ink);
+    min-width:150px;
+  }
+  .field input:focus, .field select:focus{
+    outline:2px solid var(--amber);
+    outline-offset:1px;
+  }
+  #searchField{ flex:1; min-width:220px; }
+  .search-input-wrap{
+    position:relative;
+    display:flex;
+    align-items:center;
+  }
+  .search-input-wrap input{
+    width:100%;
+    padding-right:34px;
+  }
+  .clear-btn{
+    position:absolute;
+    right:6px;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    width:22px;
+    height:22px;
+    border:none;
+    border-radius:50%;
+    background:#E8E4D8;
+    color:var(--ink-soft);
+    font-size:14px;
+    line-height:1;
+    cursor:pointer;
+    padding:0;
+  }
+  .clear-btn:hover{
+    background:#DDD8CC;
+    color:var(--ink);
+  }
+  .clear-btn.visible{ display:flex; }
+  .count{
+    margin-left:auto;
+    align-self:center;
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+  .table-wrap{
+    margin-top:22px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    background:var(--panel);
+  }
+  table{
+    width:100%;
+    min-width:860px;
+    border-collapse:collapse;
+    font-size:13.5px;
+  }
+  thead th{
+    text-align:left;
+    background:#EFEBDF;
+    color:var(--ink-soft);
+    font-weight:600;
+    font-size:12px;
+    padding:11px 14px;
+    border-bottom:1px solid var(--line);
+    white-space:nowrap;
+  }
+  tbody td{
+    padding:11px 14px;
+    border-bottom:1px solid var(--line-soft);
+    vertical-align:top;
+  }
+  tbody tr:last-child td{ border-bottom:none; }
+  tbody tr:hover{ background:#FBF8F0; }
+  .maker{ font-weight:600; }
+  .model{ font-family:var(--mono); font-size:13px; }
+  .type-tag{
+    display:inline-block;
+    font-size:11.5px;
+    padding:2px 8px;
+    border-radius:100px;
+    background:var(--amber-soft);
+    color:#8A5A16;
+    white-space:nowrap;
+  }
+  .manual-link{
+    color:#2B5D6B;
+    text-decoration:none;
+    border-bottom:1px solid #2B5D6B44;
+    font-size:13px;
+  }
+  .manual-link:hover{ border-bottom-color:#2B5D6B; }
+  .note-cell{ color:var(--ink-soft); font-size:12.5px; }
+  .fav-btn{ border:none; background:none; color:var(--amber); font-size:20px; line-height:1; cursor:pointer; padding:4px 6px; }
+  .case-btn{ display:block; font-size:11px; white-space:nowrap; cursor:pointer; }
+  .case-row{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:6px 0; border-bottom:1px solid #8884; }
+  .case-row input[type=number]{ width:5em; }
+  .del-btn{
+    border:none;
+    background:none;
+    color:var(--danger);
+    cursor:pointer;
+    font-size:12px;
+    padding:4px 6px;
+    border-radius:4px;
+  }
+  .del-btn:hover{ background:#A6402F14; }
+  .empty-row td{
+    text-align:center;
+    color:var(--ink-soft);
+    padding:36px 14px;
+    font-size:13.5px;
+  }
+  .add-panel{
+    margin-top:22px;
+    border:1px dashed var(--line);
+    border-radius:10px;
+    padding:18px 20px;
+    background:#FCFBF7;
+  }
+  .add-panel summary{
+    cursor:pointer;
+    font-size:13.5px;
+    color:var(--navy);
+    font-weight:600;
+    list-style:none;
+  }
+  .add-panel summary::-webkit-details-marker{ display:none; }
+  .add-panel summary::before{
+    content:"+ ";
+    color:var(--amber);
+    font-weight:700;
+  }
+  .add-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px 16px;
+    margin-top:16px;
+  }
+  .add-grid .field{ width:100%; }
+  .add-grid input, .add-grid select{ width:100%; }
+  .add-actions{
+    margin-top:14px;
+    display:flex;
+    gap:10px;
+  }
+  .btn{
+    font-family:var(--sans);
+    font-size:13.5px;
+    padding:9px 18px;
+    border-radius:6px;
+    border:1px solid var(--navy);
+    background:var(--navy);
+    color:#fff;
+    cursor:pointer;
+  }
+  .btn:hover{ background:var(--navy-2); }
+  .btn.ghost{
+    background:none;
+    color:var(--ink-soft);
+    border-color:var(--line);
+  }
+  .btn.ghost:hover{ background:#EFEBDF; }
+  footer{
+    max-width:1080px;
+    margin:0 auto;
+    padding:0 28px 40px;
+    color:var(--ink-soft);
+    font-size:12px;
+    line-height:1.8;
+  }
+  footer .credit{
+    margin-top:18px;
+    padding-top:14px;
+    border-top:1px solid var(--line);
+    font-size:11.5px;
+    line-height:1.9;
+    color:#8A8672;
+  }
+  @media (max-width:640px){
+    .add-grid{ grid-template-columns:1fr; }
+    header{ padding:24px 16px 22px; }
+    header h1{ font-size:21px; }
+    header p{ font-size:13px; }
+    main{ padding:16px 14px 44px; }
+    .controls{
+      flex-direction:column;
+      align-items:stretch;
+      padding:14px 14px;
+      margin-top:-28px;
+    }
+    .notice{ margin-top:-28px; padding:12px 14px; }
+    .field{ width:100%; }
+    .field input, .field select{ min-width:0; width:100%; }
+    #searchField{ min-width:0; }
+    .count{ margin-left:0; margin-top:2px; }
+    .add-panel{ padding:14px 14px; }
+    .add-actions{ flex-direction:column; }
+    .add-actions .btn{ width:100%; }
+    thead th, tbody td{ padding:9px 10px; font-size:12.5px; }
+    footer{ padding:0 14px 32px; }
+  }
+
+  header{ position:relative; }
+  .info-btn{
+    position:absolute;
+    top:18px;
+    right:20px;
+    width:30px;
+    height:30px;
+    border-radius:50%;
+    border:1px solid rgba(241,238,228,0.4);
+    background:rgba(255,255,255,0.08);
+    color:#F1EEE4;
+    font-size:15px;
+    font-weight:700;
+    font-style:italic;
+    font-family:Georgia,"Times New Roman",serif;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    line-height:1;
+    z-index:20;
+  }
+  .info-btn:hover{ background:rgba(255,255,255,0.18); }
+  .tagline{
+    margin:10px 0 0;
+    font-size:12px;
+    color:#B7AE9C;
+    line-height:1.7;
+  }
+  .tagline b{ color:#F1EEE4; font-weight:600; }
+  .info-overlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(20,16,12,0.55);
+    z-index:100;
+    align-items:flex-start;
+    justify-content:center;
+    padding:8vh 16px 16px;
+    overflow-y:auto;
+  }
+  .info-overlay.open{ display:flex; }
+  .info-modal{
+    background:var(--panel);
+    border-radius:12px;
+    max-width:520px;
+    width:100%;
+    padding:22px 22px 18px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.3);
+  }
+  .info-modal h2{
+    margin:0 0 14px;
+    font-size:16px;
+    color:var(--ink);
+  }
+  .info-close{
+    float:right;
+    border:none;
+    background:none;
+    font-size:18px;
+    line-height:1;
+    color:var(--ink-soft);
+    cursor:pointer;
+    padding:4px;
+  }
+  .info-section{ margin-bottom:16px; }
+  .info-section h3{
+    margin:0 0 8px;
+    font-size:12.5px;
+    letter-spacing:0.03em;
+    color:var(--amber);
+    text-transform:uppercase;
+  }
+  .info-section ul{
+    margin:0;
+    padding-left:18px;
+    font-size:13px;
+    color:var(--ink);
+    line-height:1.8;
+  }
+  .info-section li{ margin-bottom:4px; }
+  .info-credit{
+    font-size:12px;
+    color:var(--ink-soft);
+    line-height:1.9;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <button type="button" class="info-btn" id="infoBtn" aria-label="取説・クレジット・免責を表示">i</button>
+  <div class="eyebrow">消防用設備 / マニュアル台帳</div>
+  <h1>防災設備マニュアル横断検索</h1>
+  <p>受信機・感知器・誘導灯・火災通報装置・スプリンクラー・消火栓・パッケージ消火設備・避難器具・消火器を1つにまとめて、メーカー・型番・種別を横断して取扱説明書のリンクを検索できます。下部の「+ データを追加」から自分で行を追加でき、内容はこのブラウザに保存されます。</p>
+  <p class="tagline"><b>Made by LUCAS &amp; LAWS</b><br>ご使用にあたっては取説と免責をご確認ください</p>
+</header>
+
+<div class="info-overlay" id="infoOverlay">
+  <div class="info-modal">
+    <button type="button" class="info-close" id="infoClose" aria-label="閉じる">×</button>
+    <h2>取説・クレジット・免責</h2>
+    <div class="info-section">
+      <h3>取説</h3>
+      <ul>
+      <li>検索窓に型番や製品名を入力すると、設備分類（受信機、感知器、消火器など）・メーカー・種別を横断して絞り込めます。右の「×」で検索文字を一括クリアできます。</li>
+      <li>「設備分類」「メーカー」「種別」のプルダウンでも絞り込みができます。組み合わせての絞り込みも可能です。</li>
+      <li>「データを追加する」から、独自に確認した型番と取扱説明書URLを追加できます。追加内容はこの端末のブラウザに保存され、次回開いたときも残ります。</li>
+      <li>「JSONでPCに保存」で一覧をファイルに書き出せます。「JSONを読み込む」では、現在の一覧をファイルの内容に置き換えてブラウザに保存します。</li>
+      <li>各行の「☆」を押すとお気に入りに登録できます。「設備分類」で「★お気に入り」を選ぶと登録した行だけを表示します。</li>
+      <li>各行の「開く」から各メーカー公式サイトの取扱説明書へ直接移動します（PDF自体はこのツールに保存していません）。</li>
+      </ul>
+    </div>
+    <div class="info-section">
+      <h3>免責</h3>
+      <ul>
+      <li>本ツールに収録した型式・リンクは、作成時点（下記最終更新日）で確認できた情報のサンプルです。メーカーのサイト構成変更により、リンク切れや型番の追加・廃盤が発生する可能性があります。</li>
+      <li>実際の点検・工事・報告等の業務に用いる際は、必ずリンク先の各メーカー公式サイトで最新情報をご確認ください。本ツールの内容の正確性・網羅性を保証するものではありません。</li>
+      <li>本ツールの利用によって生じたいかなる損害についても、作成者は責任を負いかねます。</li>
+      </ul>
+    </div>
+    <div class="info-section">
+      <h3>クレジット</h3>
+      <div class="info-credit">
+        最終更新日：2026-12-17<br>
+        監修：LUCAS ＆ LAWS<br>
+        作成：K4S4G1
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<main>
+  <div class="controls">
+    <div class="field" id="searchField">
+      <label for="q">型番・製品名で検索</label>
+      <div class="search-input-wrap">
+        <input id="q" type="text" placeholder="例：FAPJ107S、FA10312C など">
+        <button type="button" class="clear-btn" id="clearBtn" aria-label="検索文字をクリア">×</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="eqFilter">設備分類</label>
+      <select id="eqFilter"><option value="">すべて</option></select>
+    </div>
+    <div class="field">
+      <label for="makerFilter">メーカー</label>
+      <select id="makerFilter"><option value="">すべて</option></select>
+    </div>
+    <div class="field">
+      <label for="typeFilter">種別</label>
+      <select id="typeFilter"><option value="">すべて</option></select>
+    </div>
+    <div class="count" id="countLabel"></div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th aria-label="お気に入り">★</th>
+          <th>設備分類</th>
+          <th>メーカー</th>
+          <th>型式・型番</th>
+          <th>種別</th>
+          <th>製品名</th>
+          <th>取扱説明書</th>
+          <th>備考</th>
+          <th>確認日</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="add-actions">
+    <button type="button" class="btn" id="exportBtn">JSONでPCに保存</button>
+    <button type="button" class="btn ghost" id="importBtn">JSONを読み込む</button>
+    <input type="file" id="importFile" accept=".json,application/json" hidden>
+  </div>
+
+  <details class="add-panel" id="casePanel">
+    <summary>今回の届出（案件リスト） <span id="caseCount"></span></summary>
+    <p><label>物件名 <input type="text" id="caseName"></label></p>
+    <div id="caseList"></div>
+    <p><button type="button" class="btn" id="csvBtn">添付一覧をCSVで保存</button>
+    <button type="button" class="btn ghost" id="clearCaseBtn">案件を空にする</button></p>
+  </details>
+
+  <details class="add-panel">
+    <summary>データを追加する</summary>
+    <div class="add-grid">
+      <div class="field">
+        <label>設備分類</label>
+        <select id="in_eq">
+          <option value="受信機">受信機</option>
+          <option value="誘導灯">誘導灯</option>
+          <option value="火災通報装置">火災通報装置</option>
+          <option value="感知器">感知器</option>
+          <option value="スプリンクラー">スプリンクラー</option>
+          <option value="消火栓">消火栓</option>
+          <option value="パッケージ消火設備">パッケージ消火設備</option>
+          <option value="避難器具">避難器具</option>
+          <option value="消火器">消火器</option>
+          <option value="その他">その他</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>メーカー</label>
+        <input id="in_maker" type="text" placeholder="例：能美防災">
+      </div>
+      <div class="field">
+        <label>型式・型番</label>
+        <input id="in_model" type="text" placeholder="例：FAPJ107S">
+      </div>
+      <div class="field">
+        <label>種別</label>
+        <select id="in_type">
+          <option value="P型1級">P型1級</option>
+          <option value="P型2級">P型2級</option>
+          <option value="R型">R型</option>
+          <option value="GP型">GP型</option>
+          <option value="GR型">GR型</option>
+          <option value="M型">M型</option>
+          <option value="A級">A級</option>
+          <option value="B級">B級</option>
+          <option value="B級BH形">B級BH形</option>
+          <option value="B級BL形">B級BL形</option>
+          <option value="C級">C級</option>
+          <option value="誘導標識">誘導標識</option>
+          <option value="熱感知器">熱感知器</option>
+          <option value="煙感知器">煙感知器</option>
+          <option value="I型">I型</option>
+          <option value="II型">II型</option>
+          <option value="自動消火">自動消火</option>
+          <option value="蓄圧式粉末ABC">蓄圧式粉末ABC</option>
+          <option value="取扱説明書">取扱説明書</option>
+          <option value="機器図面">機器図面</option>
+          <option value="カタログ">カタログ</option>
+          <option value="動画">動画</option>
+          <option value="その他">その他</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>製品名</label>
+        <input id="in_name" type="text" placeholder="例：P型1級複合火災受信機">
+      </div>
+      <div class="field">
+        <label>取扱説明書URL</label>
+        <input id="in_url" type="text" placeholder="https://...">
+      </div>
+      <div class="field">
+        <label>備考（任意）</label>
+        <input id="in_note" type="text" placeholder="例：生産終了、要ログイン など">
+      </div>
+    </div>
+    <div class="add-actions">
+      <button class="btn" id="addBtn">追加する</button>
+      <button class="btn ghost" id="resetBtn">サンプルデータに戻す</button>
+    </div>
+  </details>
+</main>
+
+<footer>
+  詳細な取説・クレジット・免責事項は、ページ右上の「i」マークからご確認いただけます。
+</footer>
+
+<script>
+const STORAGE_KEY = "fire-safety-manual-entries";
+
+const DEFAULT_DATA = [
+
+  // ---- 能美防災（機器図面データ内 R型／P・GP型受信機／P・GP型複合受信機 を全カテゴリ巡回） ----
+  { eq:"受信機", maker:"能美防災", model:"（型式は個別ページ参照）", type:"GR型", name:"複合GR型受信機（R-26Cシステム用）", url:"https://www.nohmi.co.jp/shoninzu/001/001-0001.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"能美防災", model:"（型式は個別ページ参照）", type:"GR型", name:"複合GR型受信機（R-24CⅡシステム用）", url:"https://www.nohmi.co.jp/shoninzu/001/001-0002.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"能美防災", model:"（型式は個別ページ参照）", type:"P型1級", name:"P型1級火災受信機", url:"https://www.nohmi.co.jp/shoninzu/002/002-0001.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"能美防災", model:"（型式は個別ページ参照）", type:"P型1級", name:"P型1級火災受信機（進Pシリーズ）", url:"https://www.nohmi.co.jp/shoninzu/002/002-0002.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"能美防災", model:"（型式は個別ページ参照）", type:"P型1級", name:"P型1級火災受信機（進PⅢ地図シート式）", url:"https://www.nohmi.co.jp/shoninzu/002/002-0003.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"能美防災", model:"（型式は個別ページ参照）", type:"P型2級", name:"P型2級火災受信機", url:"https://www.nohmi.co.jp/shoninzu/002/002-0004.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"能美防災", model:"（型式は個別ページ参照）", type:"GP型", name:"GP型1級火災受信機【特盤】", url:"https://www.nohmi.co.jp/shoninzu/002/002-0008.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"能美防災", model:"（型式は個別ページ参照）", type:"GP型", name:"GP型1級火災受信機（進Pシリーズ）【特盤】", url:"https://www.nohmi.co.jp/shoninzu/002/002-0009.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"能美防災", model:"（型式は個別ページ参照）", type:"P型1級", name:"P型1級複合火災受信機", url:"https://www.nohmi.co.jp/shoninzu/003/003-0001.html", note:"複合＝ガス漏れ火災警報設備等との複合タイプ", checked:"2026-09-12" },
+  { eq:"受信機", maker:"能美防災", model:"（型式は個別ページ参照）", type:"GP型", name:"GP型1級複合火災受信機", url:"https://www.nohmi.co.jp/shoninzu/003/003-0003.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"能美防災", model:"（型式は個別ページ参照）", type:"P型1級", name:"P型1級複合火災受信機（進Pシリーズ）", url:"https://www.nohmi.co.jp/shoninzu/003/003-0005.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"能美防災", model:"（型式は個別ページ参照）", type:"P型1級", name:"P型1級複合火災受信機(進PⅢ地図シート式）", url:"https://www.nohmi.co.jp/shoninzu/003/003-0006.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"能美防災", model:"（型式は個別ページ参照）", type:"P型2級", name:"P型2級複合火災受信機", url:"https://www.nohmi.co.jp/shoninzu/003/003-0007.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"能美防災", model:"（型式は個別ページ参照）", type:"GP型", name:"GP型1級複合火災受信機（進Pシリーズ）【特盤】", url:"https://www.nohmi.co.jp/shoninzu/003/003-0009.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"能美防災", model:"（全型番の起点）", type:"その他", name:"自動火災報知設備 機器図面データ トップ", url:"https://www.nohmi.co.jp/shoninzu/shoninzu_index.html", note:"上記に無い型番も含む全カテゴリ一覧", checked:"2026-09-12" },
+
+  // ---- ニッタン（製品ページ内 R型・GR型／P型1級／P型2級 受信機を全カテゴリ巡回） ----
+  { eq:"受信機", maker:"ニッタン", model:"（型式は個別ページ参照）", type:"R型", name:"RXN-520・520Gシリーズ（中規模向け）", url:"https://www.nittan.com/products/sk010lc0100020.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"ニッタン", model:"（型式は個別ページ参照）", type:"R型", name:"RXN-640シリーズ（中規模・複数棟向け）", url:"https://www.nittan.com/products/sk010lc0105027.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"ニッタン", model:"（型式は個別ページ参照）", type:"R型", name:"RXN-831シリーズ（高層・広域防火対象物向け）", url:"https://www.nittan.com/products/sk010lc0100040.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"ニッタン", model:"（型式は個別ページ参照）", type:"P型1級", name:"1PZ0（火報盤）", url:"https://www.nittan.com/products/sk010lc0300070.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"ニッタン", model:"（型式は個別ページ参照）", type:"P型1級", name:"1PM3（火報盤・複合盤）", url:"https://www.nittan.com/products/sk010lc0305021.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"ニッタン", model:"（型式は個別ページ参照）", type:"P型1級", name:"1PS2（火報盤・複合盤）自動試験", url:"https://www.nittan.com/products/sk010lc0300110.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"ニッタン", model:"（型式は個別ページ参照）", type:"P型1級", name:"1PV0／1GPV0（火報盤・複合盤）", url:"https://www.nittan.com/products/sk010lc0300115.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"ニッタン", model:"（型式は個別ページ参照）", type:"P型2級", name:"2PK1（3・5回線）", url:"https://www.nittan.com/products/sk010lc0400120.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"ニッタン", model:"（型式は個別ページ参照）", type:"P型2級", name:"2P1LB4、2P1L-3（1回線）", url:"https://www.nittan.com/products/sk010lc0400130.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"ニッタン", model:"（型式は個別ページ参照）", type:"P型2級", name:"2PM1（複合盤）", url:"https://www.nittan.com/products/sk010lc0405019.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"ニッタン", model:"（型番検索）", type:"その他", name:"取扱説明書検索ページ", url:"https://www.nittan.com/download/index.php?mode=man", note:"型番を直接入力して検索可能", checked:"2026-09-12" },
+
+  // ---- パナソニック（防災NET 商品ラインアップ内 受信機カテゴリを巡回・業務用のみ） ----
+  { eq:"受信機", maker:"パナソニック", model:"（品番は個別ページ参照）", type:"P型2級", name:"P型2級受信機 アドバンスP-2", url:"https://www2.panasonic.biz/jp/densetsu/ha/bousai_net/products/auto-test-p2/lineup/", note:"自動試験機能付", checked:"2026-09-12" },
+  { eq:"受信機", maker:"パナソニック", model:"（品番は個別ページ参照）", type:"P型2級", name:"P型2級受信機 シンプルP-2", url:"https://www2.panasonic.biz/jp/densetsu/ha/bousai_net/products/01list.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"パナソニック", model:"（品番は個別ページ参照）", type:"P型1級", name:"P型1級受信機・複合受信機 シンプルP-1", url:"https://www2.panasonic.biz/jp/densetsu/ha/bousai_net/products/41_list.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"パナソニック", model:"（品番は個別ページ参照）", type:"P型1級", name:"P型1級受信機・複合受信機 アドバンスP-1", url:"https://www2.panasonic.biz/jp/densetsu/ha/bousai_net/products/42list.html", note:"自動試験機能付", checked:"2026-09-12" },
+  { eq:"受信機", maker:"パナソニック", model:"（品番は個別ページ参照）", type:"P型1級", name:"P型1級受信機・複合受信機 フレキシブルP-1", url:"https://www2.panasonic.biz/jp/densetsu/ha/bousai_net/products/flexible-p1/lineup.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"パナソニック", model:"（品番は個別ページ参照）", type:"P型2級", name:"P型2級受信機（1回線）", url:"https://www2.panasonic.biz/jp/densetsu/ha/bousai_net/products/02.html", note:"生産終了・古い型番含む", checked:"2026-09-12" },
+  { eq:"受信機", maker:"パナソニック", model:"（品番は個別ページ参照）", type:"P型2級", name:"P型2級複合受信機", url:"https://www2.panasonic.biz/jp/densetsu/ha/bousai_net/products/03_list.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"パナソニック", model:"（品番は個別ページ参照）", type:"その他", name:"副受信機", url:"https://www2.panasonic.biz/jp/densetsu/ha/bousai_net/products/16.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"パナソニック", model:"（品番は個別ページ参照）", type:"R型", name:"R型防災システム TOTALINK FR10AP／FR50AP", url:"https://www2.panasonic.biz/jp/densetsu/ha/bousai_net/products/fr/1050AP_cha.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"パナソニック", model:"（品番は個別ページ参照）", type:"R型", name:"R型防災システム TOTALINK FR100AP", url:"https://www2.panasonic.biz/jp/densetsu/ha/bousai_net/products/fr/100AP_cha.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"パナソニック", model:"（品番は個別ページ参照）", type:"R型", name:"R型防災システム TOTALINK FR10／FR50", url:"https://www2.panasonic.biz/jp/densetsu/ha/bousai_net/products/fr/itiran.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"パナソニック", model:"（品番は個別ページ参照）", type:"R型", name:"R型防災システム TOTALINK FR100", url:"https://www2.panasonic.biz/jp/densetsu/ha/bousai_net/products/fr/fr100_itiran.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"パナソニック", model:"（全ラインアップ起点）", type:"その他", name:"防災NET 商品ラインアップ トップ※業務用のみ", url:"https://www2.panasonic.biz/jp/densetsu/ha/bousai_net/products/index.html", note:"住宅用火災警報器は対象外", checked:"2026-09-12" },
+
+  // ---- ホーチキ（型番別の公開一覧が見当たらず、要問合せ） ----
+  { eq:"受信機", maker:"ホーチキ", model:"（要問合せ）", type:"その他", name:"火災報知システム（法人向け製品情報）", url:"https://www.hochiki.co.jp/business/kahou/", note:"型番ごとの取説PDF一覧は未確認。窓口へ要確認", checked:"2026-09-12" },
+
+  // ---- 日本ドライケミカル（NDC。商品情報検索ページで品番単位の取説PDFを直接確認） ----
+  { eq:"受信機", maker:"日本ドライケミカル", model:"（型式は個別ページ参照）", type:"P型1級", name:"P型システム 地図式受信機（NDC-MAPシリーズ）", url:"https://www.ndc-group.co.jp/products/fire_information/humap/index.html", note:"P型1級・GP型1級・各複合受信機を含む。カタログPDFあり", checked:"2026-09-12" },
+  { eq:"受信機", maker:"日本ドライケミカル", model:"（型式は個別ページ参照）", type:"P型2級", name:"P型2級地図式受信機", url:"https://www.ndc-group.co.jp/products/fire_information/humap/index.html", note:"同ページ内（P型システムの下部）", checked:"2026-09-12" },
+  { eq:"受信機", maker:"日本ドライケミカル", model:"（型式は個別ページ参照）", type:"R型", name:"R型システム", url:"https://www.ndc-group.co.jp/products/fire_information/r_type/index.html", note:"", checked:"2026-09-12" },
+  { eq:"受信機", maker:"日本ドライケミカル", model:"NBC917AEA／918AEA／918BEAシリーズ", type:"GP型", name:"GP型1級火災受信機／複合受信機（10～50回線）", url:"https://www.ndc-group.co.jp/products/fire_information/specification/pdf/3YE-07206-AP.pdf", note:"商品情報検索ページで確認した実際の品番・取説PDF", checked:"2026-09-12" },
+  { eq:"受信機", maker:"日本ドライケミカル", model:"（品番検索）", type:"その他", name:"自動火災報知設備 商品情報検索", url:"https://www.ndc-group.co.jp/products/fire_information/specification/index.php", note:"品番・カテゴリで検索し取説PDFを直接ダウンロード可能。5メーカー中もっとも型番単位で網羅的", checked:"2026-09-12" },
+
+
+  // ---- パナソニック ----
+  { eq:"誘導灯", maker:"パナソニック", model:"（品番は個別ページ参照）", type:"その他", name:"LED誘導灯 商品ラインアップ", url:"https://www2.panasonic.biz/jp/lighting/facilities/exit-sign/", note:"器具本体8〜10年、蓄電池4〜6年が交換目安との記載あり", checked:"2026-09-14" },
+  { eq:"誘導灯", maker:"パナソニック", model:"（既設品番検索）", type:"その他", name:"誘導灯リニューアル 品番検索", url:"https://www2.panasonic.biz/jp/lighting/facilities/exit-sign/search/", note:"既設品番→対応するLED誘導灯・リニューアルプレートを検索", checked:"2026-09-14" },
+  { eq:"誘導灯", maker:"パナソニック", model:"（品番検索）", type:"その他", name:"照明器具検索（品番から探す）", url:"https://www2.panasonic.biz/jp/catalog/lighting/products/search/hinban/?at=hinban&ct=zentai", note:"品番指定で商品仕様図・取扱説明書をダウンロード可能。誘導灯以外の照明器具も対象", checked:"2026-09-14" },
+
+  // ---- 東芝ライテック ----
+  { eq:"誘導灯", maker:"東芝ライテック", model:"（型式は個別ページ参照）", type:"その他", name:"誘導灯器具（防災照明器具）", url:"https://www.tlt.co.jp/tlt/products/facility/facility_guide_light.htm", note:"", checked:"2026-09-14" },
+  { eq:"誘導灯", maker:"東芝ライテック", model:"（形名検索）", type:"その他", name:"商品情報検索（商品データベース）", url:"https://saturn.tlt.co.jp/pdocs/product.html?c=/1/F00000000/F04000000/F04010000/F04010001", note:"施設・屋外照明器具＞誘導灯器具＞LED誘導灯のカテゴリ。図面・取扱説明書・配光データシートを形名で検索可能。生産終了品も掲載", checked:"2026-09-14" },
+
+  // ---- 三菱電機照明 ----
+  { eq:"誘導灯", maker:"三菱電機照明", model:"（型式は個別ページ参照）", type:"その他", name:"非常用照明器具・誘導灯", url:"https://www.mitsubishielectric.co.jp/ldm/lighting/fixture/emergency/", note:"設置基準・配線・点検方法の解説あり", checked:"2026-09-14" },
+  { eq:"誘導灯", maker:"三菱電機照明", model:"WSH1951／WSH2951／WSH4951 ほか", type:"B級", name:"避難口・通路誘導灯【蓄電池内蔵形】防雨・防湿形", url:"https://dl.mitsubishielectric.co.jp/dl/ldg/wink/ssl/wink_doc/m_contents/wink/SHO_IB/e763z051g02.pdf", note:"C級／B級BL形／B級BH形の片面灯・両面灯バリエーションあり", checked:"2026-09-14" },
+
+  // ---- ホタルクス（旧NEC照明） ----
+  { eq:"誘導灯", maker:"ホタルクス", model:"（品番検索）", type:"その他", name:"取扱説明書検索", url:"https://www.hotalux.com/contact/torisetsu.html", note:"旧NEC製品を含む", checked:"2026-09-14" },
+  { eq:"誘導灯", maker:"ホタルクス", model:"（全カテゴリ検索）", type:"その他", name:"製品検索・ダウンロード（全カテゴリ）", url:"https://www.hotalux.com/search/search_dl/all.html", note:"キーワード・品名・JANコードで検索可能", checked:"2026-09-14" },
+
+  // ---- 火災通報装置（能美防災・ニッタン・パナソニック） ----
+  { eq:"火災通報装置", maker:"能美防災", model:"（型式は個別ページ参照）", type:"その他", name:"火災通報装置", url:"https://www.nohmi.co.jp/shoninzu/023/023-0001.html", note:"", checked:"2026-09-14" },
+  { eq:"火災通報装置", maker:"能美防災", model:"（型式は個別ページ参照）", type:"その他", name:"火災通報専用電話機", url:"https://www.nohmi.co.jp/shoninzu/023/023-0002.html", note:"", checked:"2026-09-14" },
+  { eq:"火災通報装置", maker:"能美防災", model:"（型式は個別ページ参照）", type:"その他", name:"電話機増設装置", url:"https://www.nohmi.co.jp/shoninzu/023/023-0003.html", note:"", checked:"2026-09-14" },
+  { eq:"火災通報装置", maker:"能美防災", model:"（型式は個別ページ参照）", type:"その他", name:"火災通報装置連動停止スイッチ箱", url:"https://www.nohmi.co.jp/shoninzu/023/023-0004.html", note:"", checked:"2026-09-14" },
+  { eq:"火災通報装置", maker:"ニッタン", model:"（型式は個別ページ参照）", type:"その他", name:"火災通報装置", url:"https://www.nittan.com/products/sk040.html", note:"カテゴリページ。所轄消防機関へ通報する装置", checked:"2026-09-14" },
+  { eq:"火災通報装置", maker:"ニッタン", model:"（サクサ製・OEM）", type:"その他", name:"火災通報装置（サクサ製）", url:"https://www.nittan.com/products/sk040lc2300870.html", note:"ニッタン取扱のサクサ製OEM品", checked:"2026-09-14" },
+  { eq:"火災通報装置", maker:"パナソニック", model:"（品番は個別ページ参照）", type:"その他", name:"火災通報装置 商品ラインアップ", url:"https://www2.panasonic.biz/jp/densetsu/ha/bousai_net/products/fire_alarm_device/lineup.html", note:"IP電話回線対応の注意点あり。生産終了品・代替品の案内ページも別途あり", checked:"2026-09-14" },
+  { eq:"火災通報装置", maker:"一般社団法人日本火災報知機工業会", model:"（会員各社一覧）", type:"その他", name:"工業会について（火災通報装置メーカー会員一覧）", url:"https://www.kaho.or.jp/pages/profile/index.html", note:"オムロン・サクサ・ティーオーエー・ニッタン・能美防災・初田製作所・パナソニック・ホーチキ・ヤマトプロテック等が会員", checked:"2026-09-14" },
+
+  {"eq": "感知器", "maker": "能美防災", "model": "（個別ページ参照）", "type": "熱感知器", "name": "定温式スポット型感知器", "url": "https://www.nohmi.co.jp/shoninzu/006/006-0001.html", "note": "", "checked": "2026-12-17"},
+  {"eq": "感知器", "maker": "能美防災", "model": "（個別ページ参照）", "type": "熱感知器", "name": "定温式スポット型感知器（P型自動試験機能付）", "url": "https://www.nohmi.co.jp/shoninzu/006/006-0002.html", "note": "", "checked": "2026-12-17"},
+  {"eq": "感知器", "maker": "能美防災", "model": "（個別ページ参照）", "type": "熱感知器", "name": "差動式スポット型 一般型感知器", "url": "https://www.nohmi.co.jp/shoninzu/006/006-0003.html", "note": "機器図面", "checked": "2026-12-17"},
+  {"eq": "感知器", "maker": "能美防災", "model": "（個別ページ参照）", "type": "熱感知器", "name": "差動式スポット型 P-AT感知器", "url": "https://www.nohmi.co.jp/shoninzu/006/006-0004.html", "note": "機器図面", "checked": "2026-12-17"},
+  {"eq": "感知器", "maker": "能美防災", "model": "（個別ページ参照）", "type": "煙感知器", "name": "光電式スポット型感知器", "url": "https://www.nohmi.co.jp/shoninzu/007/007-0001.html", "note": "機器図面", "checked": "2026-12-17"},
+  {"eq": "感知器", "maker": "能美防災", "model": "（個別ページ参照）", "type": "煙感知器", "name": "光電式スポット型感知器（P型自動試験機能付）", "url": "https://www.nohmi.co.jp/shoninzu/007/007-0002.html", "note": "機器図面", "checked": "2026-12-17"},
+  {"eq": "感知器", "maker": "ニッタン", "model": "（個別ページ参照）", "type": "煙感知器", "name": "光電式スポット型感知器（CKシリーズ）", "url": "https://www.nittan.com/products/sk010lc0905023.html", "note": "製品一覧", "checked": "2026-12-17"},
+  {"eq": "感知器", "maker": "ニッタン", "model": "（個別ページ参照）", "type": "煙感知器", "name": "2波長光電式（煙と湯気を識別）", "url": "https://www.nittan.com/products/sk010lc0900260.html", "note": "製品一覧", "checked": "2026-12-17"},
+  {"eq": "感知器", "maker": "ニッタン", "model": "（個別ページ参照）", "type": "その他", "name": "R型用 自動試験対応感知器", "url": "https://www.nittan.com/products/sk010lc0700210.html", "note": "熱・煙の製品一覧", "checked": "2026-12-17"},
+  {"eq": "感知器", "maker": "パナソニック", "model": "（個別ページ参照）", "type": "熱感知器", "name": "熱感知器・関連機器", "url": "https://www2.panasonic.biz/jp/densetsu/ha/bousai_net/products/08.html", "note": "製品一覧", "checked": "2026-12-17"},
+  {"eq": "スプリンクラー", "maker": "能美防災", "model": "（個別ページ参照）", "type": "機器図面", "name": "消火設備 機器図面データ（ヘッド・流水検知装置ほか）", "url": "https://www.nohmi.co.jp/shoka01/", "note": "パッケージ型消火設備・消火器の図面もあり", "checked": "2026-12-17"},
+  {"eq": "スプリンクラー", "maker": "能美防災", "model": "（個別ページ参照）", "type": "カタログ", "name": "消火設備 WEBカタログ一覧", "url": "https://www.nohmi.co.jp/webcatalog/004.html", "note": "", "checked": "2026-12-17"},
+  {"eq": "スプリンクラー", "maker": "ヤマトプロテック", "model": "YSGP68", "type": "取扱説明書", "name": "閉鎖型ヘッド YSGP68型（下向き）", "url": "https://www.yamatoprotec.co.jp/wp/wp-content/uploads/ysgp68_torisetsu.pdf", "note": "", "checked": "2026-12-17"},
+  {"eq": "スプリンクラー", "maker": "ヤマトプロテック", "model": "YSGU68", "type": "取扱説明書", "name": "閉鎖型ヘッド YSGU68型（上向き）", "url": "https://www.yamatoprotec.co.jp/wp/wp-content/uploads/ysgu68_torisetsu.pdf", "note": "", "checked": "2026-12-17"},
+  {"eq": "スプリンクラー", "maker": "ヤマトプロテック", "model": "YKQSⅡ", "type": "取扱説明書", "name": "閉鎖型ヘッド YKQSⅡ型（小区画型）", "url": "https://www.yamatoprotec.co.jp/wp/wp-content/uploads/ykqs_torisetsu.pdf", "note": "取扱上の注意事項", "checked": "2026-12-17"},
+  {"eq": "スプリンクラー", "maker": "ヤマトプロテック", "model": "YKFⅡ", "type": "取扱説明書", "name": "閉鎖型ヘッド YKFⅡ型", "url": "https://www.yamatoprotec.co.jp/wp/wp-content/uploads/ykf_torisetsu.pdf", "note": "取扱上の注意事項", "checked": "2026-12-17"},
+  {"eq": "スプリンクラー", "maker": "ヤマトプロテック", "model": "YMFQRⅢ", "type": "取扱説明書", "name": "閉鎖型ヘッド YMFQRⅢ型（高感度型）", "url": "https://www.yamatoprotec.co.jp/wp/wp-content/uploads/ymfqr_torisetsu.pdf", "note": "取扱上の注意事項", "checked": "2026-12-17"},
+  {"eq": "スプリンクラー", "maker": "立売堀製作所", "model": "SP-GGU", "type": "取扱説明書", "name": "閉鎖型ヘッド SP-GGU型", "url": "https://www.itachibori.co.jp/wp-content/uploads/2026/06/GGU2026-06.pdf", "note": "", "checked": "2026-12-17"},
+  {"eq": "消火栓", "maker": "立売堀製作所", "model": "（個別ページ参照）", "type": "取扱説明書", "name": "取扱説明書・施工要領の一覧（1号・易操作性1号・2号ほか）", "url": "https://www.itachibori.co.jp/resource", "note": "", "checked": "2026-12-17"},
+  {"eq": "消火栓", "maker": "立売堀製作所", "model": "（個別ページ参照）", "type": "取扱説明書", "name": "易操作性1号消火栓 取扱説明書", "url": "https://www.itachibori.co.jp/wp-content/uploads/2025/10/I002-7.pdf", "note": "", "checked": "2026-12-17"},
+  {"eq": "消火栓", "maker": "北浦製作所", "model": "（個別ページ参照）", "type": "取扱説明書", "name": "消火栓格納箱 取扱説明書一覧（1号・易操作性1号ほか）", "url": "https://kitaura-ss.co.jp/pages/80/", "note": "", "checked": "2026-12-17"},
+  {"eq": "パッケージ消火設備", "maker": "モリタ宮田工業", "model": "SBW80Ⅱ", "type": "I型", "name": "スーパーボックス SBW80Ⅱ", "url": "https://www.moritamiyata.com/products/equ01/subequ03/eq-04.html", "note": "取説DL可", "checked": "2026-12-17"},
+  {"eq": "パッケージ消火設備", "maker": "モリタ宮田工業", "model": "（個別ページ参照）", "type": "その他", "name": "パッケージ型消火設備 図面等ダウンロード", "url": "https://www.moritamiyata.com/search/equ01/subequ03/", "note": "生産終了品を含む", "checked": "2026-12-17"},
+  {"eq": "パッケージ消火設備", "maker": "モリタ宮田工業", "model": "（個別ページ参照）", "type": "自動消火", "name": "パッケージ型自動消火設備Ⅱ型 スプリネックス ミニ", "url": "https://www.moritamiyata.com/products/equ01/subequ01/eq-02.html", "note": "取説DL可", "checked": "2026-12-17"},
+  {"eq": "パッケージ消火設備", "maker": "ヤマトプロテック", "model": "YPS-80CR", "type": "その他", "name": "YPS-80CR", "url": "https://www.yamatoprotec.co.jp/products/yps-80cr-rosyutsu/", "note": "生産中止品・取説DL可", "checked": "2026-12-17"},
+  {"eq": "パッケージ消火設備", "maker": "ヤマトプロテック", "model": "YPS-80C（YPS-80D）", "type": "その他", "name": "YPS-80C（YPS-80D）", "url": "https://www.yamatoprotec.co.jp/products/yps-80c-d-rosyutsu/", "note": "生産中止品・取説DL可", "checked": "2026-12-17"},
+  {"eq": "パッケージ消火設備", "maker": "日本ドライケミカル", "model": "K-80E(Ⅰ)", "type": "I型", "name": "K-80E(Ⅰ) 取扱説明書", "url": "https://www.ndc-group.co.jp/products/fire_extinguisher/data/manual/F62W21004-3.pdf", "note": "", "checked": "2026-12-17"},
+  {"eq": "避難器具", "maker": "オリロー", "model": "（個別ページ参照）", "type": "取扱説明書", "name": "取扱説明書一覧（緩降機・ハッチ・はしご・救助袋）", "url": "https://www.oriro.co.jp/catalog/", "note": "", "checked": "2026-12-17"},
+  {"eq": "避難器具", "maker": "オリロー", "model": "（個別ページ参照）", "type": "取扱説明書", "name": "緩降機 取扱説明書", "url": "https://www.oriro.co.jp/files/c72a19156d4f9abc24ed877b0f57a6f6.pdf", "note": "", "checked": "2026-12-17"},
+  {"eq": "避難器具", "maker": "オリロー", "model": "（個別ページ参照）", "type": "動画", "name": "操作方法・収納方法", "url": "https://www.oriro.co.jp/youtube/", "note": "", "checked": "2026-12-17"},
+  {"eq": "避難器具", "maker": "オリロー", "model": "（個別ページ参照）", "type": "機器図面", "name": "製品寸法図（DWG・DXF・JWW・PDF）", "url": "https://www.oriro.co.jp/size/", "note": "", "checked": "2026-12-17"},
+  {"eq": "消火器", "maker": "モリタ宮田工業", "model": "（個別ページ参照）", "type": "その他", "name": "消火器 図面等ダウンロード", "url": "https://www.moritamiyata.com/search/ext01/subext08/", "note": "取説の無い器種あり", "checked": "2026-12-17"},
+  {"eq": "消火器", "maker": "ヤマトプロテック", "model": "YA-20X", "type": "蓄圧式粉末ABC", "name": "YA-20X", "url": "https://www.yamatoprotec.co.jp/products/ya-20x/", "note": "取説DL可", "checked": "2026-12-17"},
+  {"eq": "消火器", "maker": "日本ドライケミカル", "model": "（個別ページ参照）", "type": "取扱説明書", "name": "現行品の製品資料ダウンロード", "url": "https://www.ndc-group.co.jp/productdata/", "note": "", "checked": "2026-12-17"},
+  {"eq": "消火器", "maker": "日本ドライケミカル", "model": "（個別ページ参照）", "type": "取扱説明書", "name": "旧型式・生産終了品の資料", "url": "https://www.ndc-group.co.jp/productdata/discontinued.html", "note": "", "checked": "2026-12-17"},
+  {"eq": "消火器", "maker": "初田製作所", "model": "（個別ページ参照）", "type": "カタログ", "name": "消火器カタログ", "url": "https://hatsuta.co.jp/pdf/fire_extinguisher_catalog.pdf", "note": "取扱説明書ではなくカタログ", "checked": "2026-12-17"},
+  {"eq": "スプリンクラー", "maker": "千住スプリンクラー", "model": "（製品一覧）", "type": "その他", "name": "製品情報（ヘッド・流水検知装置・一斉開放弁ほか）", "url": "https://www.senjusp.com/products", "note": "型番選びの起点", "checked": "2026-12-17"},
+  {"eq": "スプリンクラー", "maker": "千住スプリンクラー", "model": "KFⅡ", "type": "取扱説明書", "name": "閉鎖型ヘッド KFⅡ（耐衝撃型）", "url": "https://www.senjusp.com/automatic-sprinkler-head/kf2", "note": "製品ページ内に資料ダウンロード欄あり", "checked": "2026-12-17"},
+  {"eq": "スプリンクラー", "maker": "千住スプリンクラー", "model": "NKTⅢ", "type": "取扱説明書", "name": "感熱開放継手 NKTⅢ", "url": "https://www.senjusp.com/automatic-sprinkler-head/nkt3", "note": "製品ページ内に資料ダウンロード欄あり", "checked": "2026-12-17"},
+  {"eq": "感知器", "maker": "ニッタン", "model": "（個別ページ参照）", "type": "熱感知器", "name": "差動式スポット型 熱感知器", "url": "https://www.nittan.com/products/sk010lc1000290.html", "note": "製品一覧・仕様・機器図", "checked": "2026-12-17"},
+  {"eq": "感知器", "maker": "ニッタン", "model": "（個別ページ参照）", "type": "熱感知器", "name": "定温式スポット型 熱感知器", "url": "https://www.nittan.com/products/sk010lc1000310.html", "note": "製品一覧", "checked": "2026-12-17"},
+  {"eq": "感知器", "maker": "ニッタン", "model": "（個別ページ参照）", "type": "熱感知器", "name": "耐酸・耐アルカリ型 熱感知器", "url": "https://www.nittan.com/products/sk010lc1000320.html", "note": "製品一覧", "checked": "2026-12-17"},
+  {"eq": "消火栓", "maker": "立売堀製作所", "model": "（個別ページ参照）", "type": "取扱説明書", "name": "屋内1号消火栓 取扱説明書", "url": "https://www.itachibori.co.jp/wp-content/uploads/2025/10/B100-6.pdf", "note": "", "checked": "2026-12-17"},
+  {"eq": "消火栓", "maker": "立売堀製作所", "model": "（個別ページ参照）", "type": "取扱説明書", "name": "2号消火栓・補助散水栓 取扱説明書", "url": "https://www.itachibori.co.jp/wp-content/uploads/2025/10/B500-3-5.pdf", "note": "", "checked": "2026-12-17"},
+  {"eq": "消火栓", "maker": "立売堀製作所", "model": "（個別ページ参照）", "type": "取扱説明書", "name": "広範囲型2号消火栓 取扱説明書", "url": "https://www.itachibori.co.jp/wp-content/uploads/2026/01/WA2-PR0001.pdf", "note": "", "checked": "2026-12-17"},
+  {"eq": "避難器具", "maker": "オリロー", "model": "（個別ページ参照）", "type": "取扱説明書", "name": "避難ハッチ 取扱説明書", "url": "https://www.oriro.co.jp/files/710670761a587f400b4eb4a8011c52b0-1.pdf", "note": "", "checked": "2026-12-17"},
+  {"eq": "避難器具", "maker": "オリロー", "model": "（個別ページ参照）", "type": "取扱説明書", "name": "避難はしご 取扱説明書", "url": "https://www.oriro.co.jp/files/e2ba1b03d87bf84f3274eae76ff0166f-1.pdf", "note": "", "checked": "2026-12-17"},
+  {"eq": "避難器具", "maker": "オリロー", "model": "（個別ページ参照）", "type": "取扱説明書", "name": "垂直式救助袋 取扱説明書", "url": "https://www.oriro.co.jp/files/dd767881d91f19287a410f2e7d0d3851-1.pdf", "note": "", "checked": "2026-12-17"},
+  {"eq": "避難器具", "maker": "オリロー", "model": "（個別ページ参照）", "type": "取扱説明書", "name": "斜降式救助袋 取扱説明書", "url": "https://www.oriro.co.jp/files/0616863280f78290c9d3fe0ee02d87bb-1.pdf", "note": "", "checked": "2026-12-17"},
+  {"eq": "感知器", "maker": "ニッタン", "model": "2SC1-L", "type": "熱感知器", "name": "差動式スポット型2種", "url": "https://www.nittan.com/products/sk010lc1000290.html#2SC1-L", "note": "型番は代表候補。仕様・機器図は一覧から", "checked": "2026-12-18", "fav": "1"},
+  {"eq": "感知器", "maker": "ニッタン", "model": "1CD-70-L", "type": "熱感知器", "name": "定温式スポット型1種70℃", "url": "https://www.nittan.com/products/sk010lc1000310.html#1CD-70-L", "note": "型番は代表候補。仕様・機器図は一覧から", "checked": "2026-12-18", "fav": "1"},
+  {"eq": "感知器", "maker": "ニッタン", "model": "1CC1-70-L", "type": "熱感知器", "name": "定温式スポット型1種", "url": "https://www.nittan.com/products/sk010lc1000310.html#1CC1-70-L", "note": "型番は代表候補", "checked": "2026-12-18", "fav": "1"},
+  {"eq": "感知器", "maker": "ニッタン", "model": "CK2B-016", "type": "煙感知器", "name": "光電式スポット型2種", "url": "https://www.nittan.com/products/sk010lc0905023.html#CK2B-016", "note": "型番は代表候補（公式の新旧型番表より）", "checked": "2026-12-18", "fav": "1"},
+  {"eq": "誘導灯", "maker": "パナソニック", "model": "FA10312C LE1", "type": "承認図", "name": "C級 壁・天井直付 片面（避難口／通路）", "url": "https://www2.panasonic.biz/jp/catalog/lighting/products/detail/shouhin.php?at=category&ct=juutaku_catalog&id=S00336046&hinban=FA10312C", "note": "本体のみ・表示板別。2027年3月末生産終了予定", "checked": "2026-12-18", "fav": "1"},
+  {"eq": "誘導灯", "maker": "パナソニック", "model": "FA20312C LE1", "type": "承認図", "name": "B級BL形 壁・天井直付 片面（避難口／通路）", "url": "https://www2.panasonic.biz/jp/catalog/lighting/products/detail/shouhin.php?at=hinban&ct=zentai&id=S00319179&hinban=FA20312C", "note": "本体のみ・表示板別。2027年3月末生産終了予定", "checked": "2026-12-18", "fav": "1"},
+  {"eq": "消火器", "maker": "初田製作所", "model": "PEP-10N", "type": "承認図", "name": "蓄圧式粉末ABC 10型", "url": "https://hatsuta.co.jp/products/list/fire_extinguisher/ecoss?products=steel_dry", "note": "一覧の「図面ダウンロード」から", "checked": "2026-12-18", "fav": "1"},
+  {"eq": "誘導灯", "maker": "パナソニック", "model": "FA10318C LE1", "type": "承認図", "name": "C級 電源別置型 避難口用片面型（本体）", "url": "https://www2.panasonic.biz/jp/catalog/lighting/products/detail/shouhin.php?at=upcell&id=S00344417&hinban=FA10318C", "note": "表示板FK10305と組合せ。非常用電源が別に必要", "checked": "2026-12-18", "fav": "1"},
+  {"eq": "誘導灯", "maker": "パナソニック", "model": "FK10305", "type": "承認図", "name": "C級 避難口誘導灯用 表示板（右向）", "url": "https://www2.panasonic.biz/jp/catalog/lighting/products/detail/shouhin.php?at=upcell&id=S00344417&hinban=FA10318C#FK10305", "note": "FA10318C LE1と同じページ。本体と組合せ", "checked": "2026-12-18", "fav": "1"},
+  {"eq": "誘導灯", "maker": "パナソニック", "model": "FK20300", "type": "承認図", "name": "B級BL形 避難口誘導灯用 表示板（左向）", "url": "https://www2.panasonic.biz/jp/catalog/lighting/products/detail/shouhin.php?at=hinban&ct=zentai&id=S00323165", "note": "FA20312C LE1に適合。表示板のみ", "checked": "2026-12-18", "fav": "1"},
+  {"eq": "誘導灯", "maker": "パナソニック", "model": "FK20316", "type": "承認図", "name": "B級BL形 通路誘導灯用 表示板（左矢印）", "url": "https://www2.panasonic.biz/jp/catalog/lighting/products/detail/shouhin.php?at=hinban&ct=zentai&id=S00319179&hinban=FA20312C#FK20316", "note": "適合: FA20312C。公式ページ未確認。FA20312C LE1のページから辿る", "checked": "2026-12-18", "fav": "1"},
+  {"eq": "誘導灯", "maker": "パナソニック", "model": "FK20317", "type": "承認図", "name": "B級BL形 通路誘導灯用 表示板（右矢印）", "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?b_cd=101&contents_view_flg=1&item_cd=FK20317&item_no=FK20317&itmcmp_add_flg=&itmcmp_link_flg=&simple_search_flg=&vcata_flg=1", "note": "適合: FA20312C。両面型は左右セットで手配", "checked": "2026-12-18", "fav": "1"},
+  {"eq": "誘導灯", "maker": "パナソニック", "model": "FK20318", "type": "承認図", "name": "B級BL形 通路誘導灯用 表示板（両矢印）", "url": "https://www2.panasonic.biz/jp/catalog/lighting/products/detail/shouhin.php?at=hinban&ct=zentai&id=S00319179&hinban=FA20312C#FK20318", "note": "適合: FA20312C。公式ページ未確認。FA20312C LE1のページから辿る（両矢印は販売店情報）", "checked": "2026-12-18", "fav": "1"},
+  {"eq": "誘導灯", "maker": "パナソニック", "model": "FK10317", "type": "承認図", "name": "C級 通路誘導灯用 表示板（右矢印）", "url": "https://www2.panasonic.biz/scvb/a2A/opnItemDetail?b_cd=101&catalog_view_flg=1&contents_view_flg=1&hinban_kbn=1&item_cd=FK10317&item_no=FK10317&itmcmp_add_flg=&itmcmp_link_flg=&s_end_flg=&s_hinban_key=FK10317&simple_search_flg=&use_obligation=scva&vcata_flg=1", "note": "適合: FA10312C、FA10318C。両面型は左右セットで手配", "checked": "2026-12-18", "fav": "1"}
+];
+
+let data = [];
+
+// 保存先：Claude上では window.storage、PCでHTMLを開いた場合は localStorage
+const keyOf = d => d.url || `${d.maker}__${d.name}`;
+let cart = []; // 今回の届出（案件リスト）
+let caseName = '';
+let known = []; // 一度取り込んだ初期データ（削除した行が復活しないようにする）
+const RETIRED = new Set(["https://www.itachibori.co.jp/assets/files/003_manual/0009.pdf", "https://www.itachibori.co.jp/assets/files/003_manual/0021.pdf", "https://oriro.co.jp/files/d89022dc4a86f3270d33ac2d05a4bd0d.pdf", "https://www.nittan.com/houjin/product/sk010lc1000290.html", "https://www.nittan.com/houjin/product/sk010lc1000310.html"]);
+
+// 保存データ・読み込みファイルを検査して整える（不正なら null）
+function normalize(obj){
+  const list = Array.isArray(obj) ? obj : obj && obj.data;
+  if(!Array.isArray(list) || !list.every(d => d && typeof d.maker === 'string' && typeof d.model === 'string')) return null;
+  const rows = list.map(d=>{
+    const r = {};
+    ['eq','maker','model','type','name','url','note','checked','fav'].forEach(k=> r[k] = String(d[k] ?? ''));
+    if(!/^https?:\/\//i.test(r.url)) r.url = '';
+    return r;
+  });
+  return { rows: rows.filter(d=>!RETIRED.has(d.url)), known: Array.isArray(obj.known) ? obj.known : null,
+    cart: (Array.isArray(obj.cart) ? obj.cart : []).filter(c=>c && typeof c.model === 'string').map(c=>({...c, url: /^https?:\/\//i.test(c.url) ? c.url : '', qty: Number(c.qty) || 1, got: !!c.got})),
+    caseName: String(obj.caseName || '') };
+}
+
+// 未取り込みの初期データだけを追加する
+function mergeDefaults(){
+  const have = new Set(data.map(keyOf));
+  const seen = new Set(known);
+  data = data.concat(DEFAULT_DATA.filter(d => !have.has(keyOf(d)) && !seen.has(keyOf(d))).map(d=>({...d})));
+  known = Array.from(new Set(known.concat(DEFAULT_DATA.map(keyOf))));
+}
+
+async function loadData(){
+  let saved = null;
+  try{
+    if(window.storage){
+      saved = (await window.storage.get(STORAGE_KEY, false))?.value;
+    } else {
+      saved = localStorage.getItem(STORAGE_KEY);
+    }
+    saved = saved ? normalize(JSON.parse(saved)) : null;
+  }catch(e){
+    saved = null;
+  }
+  data = saved ? saved.rows : [];
+  known = saved?.known || [];
+  cart = saved?.cart || [];
+  caseName = saved?.caseName || '';
+  renderCart();
+  mergeDefaults();
+  if(!saved) data = DEFAULT_DATA.map(d=>({...d}));
+  render();
+  await saveData();
+}
+
+async function saveData(){
+  try{
+    const value = JSON.stringify({ data, known, cart, caseName });
+    if(window.storage){
+      if(!await window.storage.set(STORAGE_KEY, value, false)) return false;
+    } else {
+      localStorage.setItem(STORAGE_KEY, value);
+    }
+    return true;
+  }catch(e){
+    console.error("保存に失敗しました", e);
+    return false;
+  }
+}
+
+function exportJson(){
+  const json = JSON.stringify({ exportedAt: new Date().toISOString(), data, known, cart, caseName }, null, 2);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([json], {type:'application/json'}));
+  a.download = `防災設備マニュアル_${new Date().toLocaleDateString('sv-SE')}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+}
+
+async function importJson(file){
+  let loaded = null;
+  try{ loaded = normalize(JSON.parse((await file.text()).replace(/^\uFEFF/, ''))); }catch(e){}
+  if(!loaded){ alert('読み込めませんでした。このツールで書き出したJSONを選んでください'); return; }
+  if(!confirm(`現在の一覧を、ファイルの${loaded.rows.length}件に置き換えます。よろしいですか？`)) return;
+  data = loaded.rows;
+  known = loaded.known || DEFAULT_DATA.map(keyOf);
+  mergeDefaults();
+  cart = loaded.cart;
+  caseName = loaded.caseName;
+  renderCart();
+  const ok = await saveData();
+  render();
+  alert(ok ? '読み込んで、このブラウザに保存しました' : '読み込みましたが、ブラウザに保存できませんでした');
+}
+
+function renderCart(){
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c=>`&#${c.charCodeAt(0)};`);
+  document.getElementById('caseName').value = caseName;
+  document.getElementById('caseCount').textContent = `${cart.length}件／図面未取得 ${cart.filter(c=>!c.got).length}件`;
+  document.getElementById('caseList').innerHTML = cart.map((c,i)=>`<div class="case-row">
+    <label><input type="checkbox" data-i="${i}" data-k="got" ${c.got?'checked':''}> 図面取得</label>
+    <span>${esc(c.eq)}／${esc(c.maker)}／<b>${esc(c.model)}</b> ${esc(c.name)}</span>
+    <label>数量 <input type="number" min="1" value="${Number(c.qty)||1}" data-i="${i}" data-k="qty"></label>
+    ${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">図面を開く</a>` : ''}
+    <button type="button" data-i="${i}" data-k="del">外す</button></div>`).join('') || '<p>一覧の「＋案件」で機器を追加してください</p>';
+}
+
+function exportCsv(){
+  const q = v => { v = String(v ?? ''); if(/^[=+\-@]/.test(v)) v = "'" + v; return `"${v.replace(/"/g,'""')}"`; };
+  const rows = [['No','設備分類','メーカー','型番','名称','数量','図面取得','図面ファイル名']].concat(
+    cart.map((c,i)=>{ const no = String(i+1).padStart(2,'0'); return [no,c.eq,c.maker,c.model,c.name,c.qty,c.got?'済':'未',`${no}_${c.eq}_${c.model}.pdf`.replace(/[\\/:*?"<>|]/g,'-')]; }));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(r=>r.map(q).join(',')).join('\r\n')], {type:'text/csv'}));
+  a.download = `添付一覧_${(caseName || '物件名未入力').replace(/[\\/:*?"<>|]/g,'-')}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+}
+
+document.getElementById('caseList').addEventListener('change', e=>{
+  const c = cart[e.target.dataset.i]; if(!c) return;
+  if(e.target.dataset.k === 'got') c.got = e.target.checked;
+  if(e.target.dataset.k === 'qty') c.qty = Math.max(1, Number(e.target.value) || 1);
+  saveData(); renderCart();
+});
+document.getElementById('caseList').addEventListener('click', e=>{
+  if(e.target.dataset.k !== 'del') return;
+  cart.splice(Number(e.target.dataset.i), 1); saveData(); renderCart();
+});
+document.getElementById('caseName').addEventListener('input', e=>{ caseName = e.target.value; saveData(); });
+document.getElementById('csvBtn').addEventListener('click', exportCsv);
+document.getElementById('clearCaseBtn').addEventListener('click', ()=>{
+  if(!confirm('案件リストを空にしますか？')) return;
+  cart = []; caseName = ''; saveData(); renderCart();
+});
+
+function uniqueSorted(arr){
+  return Array.from(new Set(arr)).sort((a,b)=>a.localeCompare(b,'ja'));
+}
+
+// 設備分類の一致判定（★お気に入りを含む）
+function matchEq(d, v){
+  return !v || (v === '__fav' ? d.fav === '1' : d.eq === v);
+}
+
+function populateFilters(){
+  const eqSel = document.getElementById('eqFilter');
+  const makerSel = document.getElementById('makerFilter');
+  const typeSel = document.getElementById('typeFilter');
+  const curEq = eqSel.value;
+  const curMaker = makerSel.value;
+  const curType = typeSel.value;
+
+  const eqs = uniqueSorted(data.map(d=>d.eq));
+  // メーカー・種別は、選択中の設備分類にあるものだけを表示
+  const inEq = data.filter(d=>matchEq(d, curEq));
+  const makers = uniqueSorted(inEq.map(d=>d.maker));
+  const types = uniqueSorted(inEq.map(d=>d.type));
+
+  eqSel.innerHTML = '<option value="">すべて</option><option value="__fav">★お気に入り</option>' + eqs.map(e=>`<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`).join('');
+  makerSel.innerHTML = '<option value="">すべて</option>' + makers.map(m=>`<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+  typeSel.innerHTML = '<option value="">すべて</option>' + types.map(t=>`<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+
+  eqSel.value = curEq;
+  makerSel.value = makers.includes(curMaker) ? curMaker : '';
+  typeSel.value = types.includes(curType) ? curType : '';
+}
+
+function escapeHtml(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function render(){
+  populateFilters();
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const eqF = document.getElementById('eqFilter').value;
+  const makerF = document.getElementById('makerFilter').value;
+  const typeF = document.getElementById('typeFilter').value;
+
+  const filtered = data.filter(d=>{
+    const matchesQ = !q || d.model.toLowerCase().includes(q) || d.name.toLowerCase().includes(q);
+    const matchesEq = matchEq(d, eqF);
+    const matchesMaker = !makerF || d.maker === makerF;
+    const matchesType = !typeF || d.type === typeF;
+    return matchesQ && matchesEq && matchesMaker && matchesType;
+  });
+
+  const tbody = document.getElementById('tbody');
+  document.getElementById('countLabel').textContent = `${filtered.length} 件 / 全 ${data.length} 件`;
+
+  if(filtered.length === 0){
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="10">${eqF === '__fav' ? 'お気に入りはまだありません。一覧の☆を押して登録してください' : '条件に一致するデータがありません'}</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map((d, idxFiltered)=>{
+    const realIdx = data.indexOf(d);
+    return `<tr>
+      <td><button type="button" class="fav-btn" data-idx="${realIdx}" aria-pressed="${d.fav === '1'}" aria-label="お気に入り">${d.fav === '1' ? '★' : '☆'}</button><button type="button" class="case-btn" data-idx="${realIdx}">＋案件</button></td>
+      <td><span class="type-tag">${escapeHtml(d.eq)}</span></td>
+      <td class="maker">${escapeHtml(d.maker)}</td>
+      <td class="model">${escapeHtml(d.model)}</td>
+      <td><span class="type-tag">${escapeHtml(d.type)}</span></td>
+      <td>${escapeHtml(d.name)}</td>
+      <td>${d.url ? `<a class="manual-link" href="${escapeHtml(d.url)}" target="_blank" rel="noopener">開く ↗</a>` : '—'}</td>
+      <td class="note-cell">${escapeHtml(d.note || '')}</td>
+      <td class="note-cell">${escapeHtml(d.checked || '')}</td>
+      <td><button class="del-btn" data-idx="${realIdx}">削除</button></td>
+    </tr>`;
+  }).join('');
+
+  tbody.querySelectorAll('.fav-btn').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const d = data[Number(btn.dataset.idx)];
+      d.fav = d.fav === '1' ? '' : '1';
+      await saveData();
+      render();
+    });
+  });
+
+  tbody.querySelectorAll('.case-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const d = data[Number(btn.dataset.idx)];
+      const hit = cart.find(c=>c.key === keyOf(d));
+      if(hit) hit.qty++;
+      else cart.push({ key:keyOf(d), eq:d.eq, maker:d.maker, model:d.model, name:d.name, url:d.url, qty:1, got:false });
+      saveData();
+      renderCart();
+    });
+  });
+
+  tbody.querySelectorAll('.del-btn').forEach(btn=>{
+    btn.addEventListener('click', async (e)=>{
+      const idx = parseInt(e.target.getAttribute('data-idx'));
+      data.splice(idx,1);
+      await saveData();
+      render();
+    });
+  });
+}
+
+const qInput = document.getElementById('q');
+const clearBtn = document.getElementById('clearBtn');
+
+function updateClearBtn(){
+  clearBtn.classList.toggle('visible', qInput.value.length > 0);
+}
+
+qInput.addEventListener('input', ()=>{
+  updateClearBtn();
+  render();
+});
+clearBtn.addEventListener('click', ()=>{
+  qInput.value = '';
+  updateClearBtn();
+  qInput.focus();
+  render();
+});
+updateClearBtn();
+
+document.getElementById('eqFilter').addEventListener('change', render);
+document.getElementById('makerFilter').addEventListener('change', render);
+document.getElementById('typeFilter').addEventListener('change', render);
+
+document.getElementById('addBtn').addEventListener('click', async ()=>{
+  const eq = document.getElementById('in_eq').value;
+  const maker = document.getElementById('in_maker').value.trim();
+  const model = document.getElementById('in_model').value.trim();
+  const type = document.getElementById('in_type').value;
+  const name = document.getElementById('in_name').value.trim();
+  const url = document.getElementById('in_url').value.trim();
+  const note = document.getElementById('in_note').value.trim();
+
+  if(!maker || !model){
+    alert('メーカーと型式・型番は必須です');
+    return;
+  }
+
+  const today = new Date().toISOString().slice(0,10);
+  data.push({ eq, maker, model, type, name, url, note, checked: today });
+  await saveData();
+
+  ['in_maker','in_model','in_name','in_url','in_note'].forEach(id=>document.getElementById(id).value = '');
+
+  render();
+});
+
+document.getElementById('resetBtn').addEventListener('click', async ()=>{
+  if(!confirm('追加・削除した内容を破棄してサンプルデータに戻します（お気に入りも解除されます）。よろしいですか？')) return;
+  data = DEFAULT_DATA.map(d=>({...d}));
+  known = DEFAULT_DATA.map(keyOf);
+  await saveData();
+  render();
+});
+
+document.getElementById('exportBtn').addEventListener('click', exportJson);
+const importFile = document.getElementById('importFile');
+document.getElementById('importBtn').addEventListener('click', ()=> importFile.click());
+importFile.addEventListener('change', async ()=>{
+  if(importFile.files[0]) await importJson(importFile.files[0]);
+  importFile.value = '';
+});
+
+
+const infoBtn = document.getElementById('infoBtn');
+const infoOverlay = document.getElementById('infoOverlay');
+const infoClose = document.getElementById('infoClose');
+infoBtn.addEventListener('click', ()=> infoOverlay.classList.add('open'));
+infoClose.addEventListener('click', ()=> infoOverlay.classList.remove('open'));
+infoOverlay.addEventListener('click', (e)=>{ if(e.target === infoOverlay) infoOverlay.classList.remove('open'); });
+
+loadData();
+</script>
+
+</body>
+</html>
